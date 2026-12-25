@@ -76,9 +76,9 @@ version and exact command, so that a claim can point to them.
 | # | Status | Item |
 | :- | :- | :- |
 | P1 | todo | **Latency accuracy**: compare ICMP results with the system `ping` against the same target over the same period (median, p95, difference), on Windows and Linux. Backs "precise diagnostic accuracy". |
-| P2 | todo | **Memory under load**: run for at least an hour at the shortest interval and record memory over time and the number of dropped events. Backs "load shedding prevents memory exhaustion". |
-| P3 | todo | **Cost of running**: CPU and memory at the default 500 ms interval and at the shortest one. Backs "highly efficient UI rendering". |
-| P4 | todo | **Worker-to-UI delay** (Unix): time from a traceroute hop arriving in the worker to the UI receiving it over the JSON lines pipe. Backs "seamless telemetry". |
+| P2 | todo | **Memory under load**: run the TUI for at least an hour with `-i 10` and record memory over time. That interval alone may drop nothing, so also stall the consumer on purpose until events are dropped, and count the "shedding load" warnings in `intqual.log`. Backs "load shedding prevents memory exhaustion". |
+| P3 | todo | **Cost of running**: CPU and memory in the TUI at the default 500 ms interval and with `-i 10`. Backs "highly efficient UI rendering". |
+| P4 | todo | **Worker-to-UI delay** (Unix): time from a traceroute hop arriving in the worker over the JSON lines pipe to the UI loop taking it from the channel (`try_recv`). Backs "seamless telemetry". |
 
 ## Later
 
