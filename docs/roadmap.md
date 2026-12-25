@@ -6,6 +6,12 @@ before code (project rule). Older tech-debt items with file:line evidence are in
 
 Status: `todo` · `spec` (spec written) · `doing` · `done` (with commit).
 
+## High priority: CI is red on `master` (since 2026-11-05)
+
+| # | Status | Item |
+| :- | :- | :- |
+| C1 | todo | **Clippy fails on all three systems**, so no pull request can turn green and the tests never run in CI. Two causes: `type_` and `code` in `IcmpEchoReply` are never read on Linux and macOS (`crates/core/src/network/icmp/packet.rs:110`, `dead_code`), and Clippy 1.101 wants `as_chunks_mut` instead of `chunks_exact_mut(2)` on Windows (`crates/core/src/network/icmp/windows.rs:181`). More errors may show up behind these. Fix before other work, then pin or regularly update the toolchain so that a new Clippy cannot turn CI red without warning. |
+
 ## High priority: problems found in the MCP test (2026-11-05)
 
 Found by a full manual MCP run (40+ cases over stdio JSON-RPC, real network, Windows 11).
@@ -66,6 +72,19 @@ the user to approve before any code.
 | Q2 | todo | **Windows ICMP efficiency.** The ICMP Helper API is the right base: it is what Windows `ping.exe` uses, and it needs no admin. Raw sockets would not be more accurate on Windows; they need admin, and Microsoft restricts them. What can improve: today each echo opens a new handle and blocks one `spawn_blocking` thread (`icmp/windows.rs`). Switch to `IcmpSendEcho2` with an event or APC, so no thread waits per ping, and reuse one handle per probe (assessment §5 item 6). Measure before and after. |
 | Q3 | todo | Unix: `send_to` is called directly on the non-blocking socket. When the socket buffer is full it fails with `WouldBlock` and the sample becomes a socket error. Await `async_fd.writable()` before sending. Not compiled on Windows; CI checks it. |
 | Q4 | todo | **Library wrappers**: wrap a dependency behind our own trait only at real boundaries where swapping or faking matters (`IcmpProvider` already does this). Wrapping every crate adds code and hides the libraries' own documentation for little gain. Decide case by case in Q1, not as a blanket rule. |
+
+## Measurements (back up the public claims)
+
+The README and project descriptions make claims about accuracy, memory and efficiency that were never
+measured, or whose results were lost. For each item, commit the numbers with the machine, OS,
+version and exact command, so that a claim can point to them.
+
+| # | Status | Item |
+| :- | :- | :- |
+| P1 | todo | **Latency accuracy**: compare ICMP results with the system `ping` against the same target over the same period (median, p95, difference), on Windows and Linux. Backs "precise diagnostic accuracy". |
+| P2 | todo | **Memory under load**: run the TUI for at least an hour with `-i 10` and record memory over time. That interval alone may drop nothing, so also stall the consumer on purpose until events are dropped, and count the "shedding load" warnings in `intqual.log`. Backs "load shedding prevents memory exhaustion". |
+| P3 | todo | **Cost of running**: CPU and memory in the TUI at the default 500 ms interval and with `-i 10`. Backs "highly efficient UI rendering". |
+| P4 | todo | **Worker-to-UI delay** (Unix): time from a traceroute hop arriving in the worker over the JSON lines pipe to the UI loop taking it from the channel (`try_recv`). Backs "seamless telemetry". |
 
 ## Later
 
