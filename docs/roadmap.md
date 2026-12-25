@@ -6,6 +6,12 @@ before code (project rule). Older tech-debt items with file:line evidence are in
 
 Status: `todo` · `spec` (spec written) · `doing` · `done` (with commit).
 
+## High priority: CI is red on `master` (since 2026-11-05)
+
+| # | Status | Item |
+| :- | :- | :- |
+| C1 | todo | **Clippy fails on all three systems**, so no pull request can turn green and the tests never run in CI. Two causes: `type_` and `code` in `IcmpEchoReply` are never read on Linux and macOS (`crates/core/src/network/icmp/packet.rs:110`, `dead_code`), and Clippy 1.101 wants `as_chunks_mut` instead of `chunks_exact_mut(2)` on Windows (`crates/core/src/network/icmp/windows.rs:181`). More errors may show up behind these. Fix before other work, then pin or regularly update the toolchain so that a new Clippy cannot turn CI red without warning. |
+
 ## High priority: problems found in the MCP test (2026-11-05)
 
 Found by a full manual MCP run (40+ cases over stdio JSON-RPC, real network, Windows 11).
