@@ -67,6 +67,19 @@ the user to approve before any code.
 | Q3 | todo | Unix: `send_to` is called directly on the non-blocking socket. When the socket buffer is full it fails with `WouldBlock` and the sample becomes a socket error. Await `async_fd.writable()` before sending. Not compiled on Windows; CI checks it. |
 | Q4 | todo | **Library wrappers**: wrap a dependency behind our own trait only at real boundaries where swapping or faking matters (`IcmpProvider` already does this). Wrapping every crate adds code and hides the libraries' own documentation for little gain. Decide case by case in Q1, not as a blanket rule. |
 
+## Measurements (back up the public claims)
+
+The README and project descriptions make claims about accuracy, memory and efficiency that were never
+measured, or whose results were lost. For each item, commit the numbers with the machine, OS,
+version and exact command, so that a claim can point to them.
+
+| # | Status | Item |
+| :- | :- | :- |
+| P1 | todo | **Latency accuracy**: compare ICMP results with the system `ping` against the same target over the same period (median, p95, difference), on Windows and Linux. Backs "precise diagnostic accuracy". |
+| P2 | todo | **Memory under load**: run for at least an hour at the shortest interval and record memory over time and the number of dropped events. Backs "load shedding prevents memory exhaustion". |
+| P3 | todo | **Cost of running**: CPU and memory at the default 500 ms interval and at the shortest one. Backs "highly efficient UI rendering". |
+| P4 | todo | **Worker-to-UI delay** (Unix): time from a traceroute hop arriving in the worker to the UI receiving it over the JSON lines pipe. Backs "seamless telemetry". |
+
 ## Later
 
 - Remaining tech debt in `docs/assessment.md` §5 (items 5, 6, 8, 10–14).
